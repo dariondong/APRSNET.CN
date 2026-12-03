@@ -121,6 +121,50 @@
 .cb-pick img { display: block; width: 46px; height: auto; border: 1px solid var(--line); }
 .cb-pick .cb-pick-name { flex: 1 1 auto; min-width: 0; }
 .cb-pick .cb-pick-votes { color: var(--text-faint); font-variant-numeric: tabular-nums; }
+/* ── 主体分三层：核心 / 细则 / 参考 ──
+   组内章节编号各自从 01 起，组与组之间用一条细标头断开。
+   原来是一路 01…10 数到底，十一块同一副面孔，眼睛分不出主次。 */
+main { counter-reset: secC secD secR; }
+main > section.section { counter-increment: none; }
+main > section.core { counter-increment: secC; }
+main > section.detail { counter-increment: secD; }
+main > section.ref { counter-increment: secR; }
+.section.core .section-head::before { content: counter(secC, decimal-leading-zero); }
+.section.detail .section-head::before { content: counter(secD, decimal-leading-zero); }
+.section.ref .section-head::before { content: counter(secR, decimal-leading-zero); }
+
+/* 一级：核心，白底，留白最大 */
+.section.core { padding: clamp(64px, 8vw, 104px) var(--gut); }
+/* 二级：细则，灰底夹在中间，标题降一档 */
+.section.detail {
+  padding: clamp(48px, 5.5vw, 76px) var(--gut);
+  background: var(--surface-2);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+/* 三级：参考，留白收紧，字号与对比都降下来 */
+.section.ref { padding: clamp(40px, 4.5vw, 60px) var(--gut); }
+
+.section.detail .section-head { margin-bottom: 34px; padding-top: 18px; }
+.section.detail .section-head h2 { font-size: clamp(24px, 2.7vw, 34px); }
+.section.ref .section-head { margin-bottom: 26px; padding-top: 16px; }
+.section.ref .section-head h2 { font-size: clamp(20px, 2.1vw, 26px); }
+.section.ref .section-head p { margin-top: 10px; font-size: 15.5px; }
+.section.ref .prose { font-size: 16px; }
+.section.ref .fact-list li,
+.section.ref .link-list li { font-size: 15.5px; }
+
+/* 组标头：小字 + 一条拉满的细线，跟章节的左栏对齐 */
+.oa-group { padding: clamp(32px, 4vw, 52px) var(--gut) 0; }
+.oa-group-label {
+  display: flex; align-items: center; gap: 14px;
+  max-width: 940px;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .16em;
+  color: var(--text-faint);
+}
+.oa-group-label::after { content: ""; flex: 1 1 auto; border-top: 1px solid var(--line-strong); }
+.oa-group-note { margin: 10px 0 0; font-size: 14px; color: var(--text-faint); max-width: 60ch; }
+/* 标头已经把上下间距吃掉了，紧跟的区块上边收一收 */
+.oa-group + .section { padding-top: clamp(28px, 3.5vw, 44px); }
 </style>
 </head>
 
@@ -184,46 +228,18 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-about">
+<section class="section core" id="oa-about">
   <div class="section-head">
     <h2>About this net</h2>
     <p>On the Saturday in Beijing time, send your callsign and grid to the callsign on duty. An ACK counts as taking part.</p>
   </div>
   <div class="section-body">
     <p class="prose">The net is run by APRSNET.CN. OA stands for On Air.</p>
-    <p class="prose">There is no sign-up. When the time comes, send the message to the callsign on duty.</p>
-    <p class="prose">The net runs on Beijing time, Saturday 00:00 to 23:59. Any moment in it counts.</p>
+    <p class="prose">There is no sign-up. When the time comes, send the message to the callsign on duty; any moment on that Saturday counts.</p>
   </div>
 </section>
 
-<section class="section" id="oa-roster">
-  <div class="section-head">
-    <h2>Stations taking part</h2>
-    <p>One line per station, with its grid, path and time.</p>
-  </div>
-  <div class="section-body">
-    <div class="oa-search" id="oaSearchBox" hidden>
-      <label for="oaSearch">Find a station</label>
-      <input id="oaSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Callsign or grid">
-    </div>
-    <ul class="st-list" id="oaRoster" data-roster="https://oa.aprsnet.cn/api/roster" data-search-miss="No station in this list matches that." data-copy-done="Copied" data-cert-label="Certificate" data-label-grid="Grid" data-label-path="Path" data-label-at="Time" data-label-packets="Packets" data-label-msg="Message" data-status-called="Called" data-status-acked="ACKed" data-status-confirmed="Confirmed" data-path-rf="RF" data-path-is="Network" data-updated-label="Roster last updated: " data-empty-title="No station in this round yet" data-empty-note="The list starts empty again in the next round.">
-      <li>
-        <b class="st-call">The list is still empty</b>
-        <span class="st-note">This round has no station yet.</span>
-      </li>
-    </ul>
-    <ul class="link-list">
-      <li>
-        <a class="link-row" href="data.html">
-          <span class="lr-main"><b>Data panel</b><span>The earlier rounds and their totals.</span></span>
-          <span class="lr-go" aria-hidden="true">→</span>
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<section class="section alt" id="oa-join">
+<section class="section core" id="oa-join">
   <div class="section-head">
     <h2>How to take part</h2>
     <p>Send a CQ, then one U once the ACK arrives.</p>
@@ -231,8 +247,6 @@
   <div class="section-body">
     <ul class="fact-list">
       <li><b>Callsign on duty</b><button class="oa-copy" type="button" data-oa-duty title="Copy the callsign">—</button><span class="oa-op" data-oa-op hidden></span></li>
-      <li><b>Message prefix</b><span>CNNET</span></li>
-      <li><b>Status</b><span data-oa-subtitle>Saturday check-in</span></li>
     </ul>
     <ol class="steps">
       <li>
@@ -262,7 +276,39 @@
   </div>
 </section>
 
-<section class="section" id="oa-time">
+<section class="section core" id="oa-roster">
+  <div class="section-head">
+    <h2>Stations taking part</h2>
+    <p>One line per station, with its grid, path and time.</p>
+  </div>
+  <div class="section-body">
+    <div class="oa-search" id="oaSearchBox" hidden>
+      <label for="oaSearch">Find a station</label>
+      <input id="oaSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Callsign or grid">
+    </div>
+    <ul class="st-list" id="oaRoster" data-roster="https://oa.aprsnet.cn/api/roster" data-search-miss="No station in this list matches that." data-copy-done="Copied" data-cert-label="Certificate" data-label-grid="Grid" data-label-path="Path" data-label-at="Time" data-label-packets="Packets" data-label-msg="Message" data-status-called="Called" data-status-acked="ACKed" data-status-confirmed="Confirmed" data-path-rf="RF" data-path-is="Network" data-updated-label="Roster last updated: " data-empty-title="No station in this round yet" data-empty-note="The list starts empty again in the next round.">
+      <li>
+        <b class="st-call">The list is still empty</b>
+        <span class="st-note">This round has no station yet.</span>
+      </li>
+    </ul>
+    <ul class="link-list">
+      <li>
+        <a class="link-row" href="data.html">
+          <span class="lr-main"><b>Data panel</b><span>The earlier rounds and their totals.</span></span>
+          <span class="lr-go" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<div class="oa-group">
+  <p class="oa-group-label"><span>Details</span></p>
+  <p class="oa-group-note">The three things you check while taking part: time, RF, message formats.</p>
+</div>
+
+<section class="section detail" id="oa-time">
   <div class="section-head">
     <h2>Time and regions</h2>
     <p>The net is counted in Beijing time, Saturday 00:00 to 23:59. Other clocks are below.</p>
@@ -279,7 +325,7 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-rf">
+<section class="section detail" id="oa-rf">
   <div class="section-head">
     <h2>Joining over RF</h2>
     <p>Both paths reach the duty station. RF is better.</p>
@@ -294,7 +340,7 @@
   </div>
 </section>
 
-<section class="section" id="oa-format">
+<section class="section detail" id="oa-format">
   <div class="section-head">
     <h2>Message formats and examples</h2>
     <p>Four lines. Fill in your own callsign.</p>
@@ -326,7 +372,12 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-first">
+<div class="oa-group">
+  <p class="oa-group-label"><span>Reference</span></p>
+  <p class="oa-group-note">First-timer guides, troubleshooting, and the fine print.</p>
+</div>
+
+<section class="section ref" id="oa-first">
   <div class="section-head">
     <h2>New to APRS messages?</h2>
     <p>If you have never sent an APRS message, start with these pages.</p>
@@ -343,7 +394,7 @@
   </div>
 </section>
 
-<section class="section" id="oa-faq">
+<section class="section ref" id="oa-faq">
   <div class="section-head">
     <h2>Notes</h2>
   </div>
@@ -358,21 +409,7 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-info">
-  <div class="section-head">
-    <h2>Net details</h2>
-  </div>
-  <div class="section-body">
-    <ul class="fact-list oa-status">
-      <li><b>Net name</b><span>APRSNETCN OA</span></li>
-      <li><b>Net time</b><span>Saturday in Beijing time (UTC+8), 00:00 to 23:59</span></li>
-      <li><b>Callsign on duty</b><button class="oa-copy" type="button" data-oa-duty title="Copy the callsign">—</button><span class="oa-op" data-oa-op hidden></span></li>
-      <li><b>How to take part</b><span>Send the CNNET message to the callsign on duty</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section" id="oa-terms">
+<section class="section ref" id="oa-terms">
   <div class="section-head">
     <h2>Independence statement</h2>
   </div>

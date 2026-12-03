@@ -121,6 +121,50 @@
 .cb-pick img { display: block; width: 46px; height: auto; border: 1px solid var(--line); }
 .cb-pick .cb-pick-name { flex: 1 1 auto; min-width: 0; }
 .cb-pick .cb-pick-votes { color: var(--text-faint); font-variant-numeric: tabular-nums; }
+/* ── 主体分三层：核心 / 细则 / 参考 ──
+   组内章节编号各自从 01 起，组与组之间用一条细标头断开。
+   原来是一路 01…10 数到底，十一块同一副面孔，眼睛分不出主次。 */
+main { counter-reset: secC secD secR; }
+main > section.section { counter-increment: none; }
+main > section.core { counter-increment: secC; }
+main > section.detail { counter-increment: secD; }
+main > section.ref { counter-increment: secR; }
+.section.core .section-head::before { content: counter(secC, decimal-leading-zero); }
+.section.detail .section-head::before { content: counter(secD, decimal-leading-zero); }
+.section.ref .section-head::before { content: counter(secR, decimal-leading-zero); }
+
+/* 一级：核心，白底，留白最大 */
+.section.core { padding: clamp(64px, 8vw, 104px) var(--gut); }
+/* 二级：细则，灰底夹在中间，标题降一档 */
+.section.detail {
+  padding: clamp(48px, 5.5vw, 76px) var(--gut);
+  background: var(--surface-2);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+/* 三级：参考，留白收紧，字号与对比都降下来 */
+.section.ref { padding: clamp(40px, 4.5vw, 60px) var(--gut); }
+
+.section.detail .section-head { margin-bottom: 34px; padding-top: 18px; }
+.section.detail .section-head h2 { font-size: clamp(24px, 2.7vw, 34px); }
+.section.ref .section-head { margin-bottom: 26px; padding-top: 16px; }
+.section.ref .section-head h2 { font-size: clamp(20px, 2.1vw, 26px); }
+.section.ref .section-head p { margin-top: 10px; font-size: 15.5px; }
+.section.ref .prose { font-size: 16px; }
+.section.ref .fact-list li,
+.section.ref .link-list li { font-size: 15.5px; }
+
+/* 组标头：小字 + 一条拉满的细线，跟章节的左栏对齐 */
+.oa-group { padding: clamp(32px, 4vw, 52px) var(--gut) 0; }
+.oa-group-label {
+  display: flex; align-items: center; gap: 14px;
+  max-width: 940px;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .16em;
+  color: var(--text-faint);
+}
+.oa-group-label::after { content: ""; flex: 1 1 auto; border-top: 1px solid var(--line-strong); }
+.oa-group-note { margin: 10px 0 0; font-size: 14px; color: var(--text-faint); max-width: 60ch; }
+/* 标头已经把上下间距吃掉了，紧跟的区块上边收一收 */
+.oa-group + .section { padding-top: clamp(28px, 3.5vw, 44px); }
 </style>
 </head>
 
@@ -184,46 +228,18 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-about">
+<section class="section core" id="oa-about">
   <div class="section-head">
     <h2>活动简介</h2>
     <p>按北京时间的周六，把呼号与网格发给当周的轮值呼号，收到 ACK 就算参加。</p>
   </div>
   <div class="section-body">
     <p class="prose">活动由 APRSNET.CN 发起。OA 是 On Air 的缩写。</p>
-    <p class="prose">不用报名，没有签到表。到时间把报文发给当周的轮值呼号。</p>
-    <p class="prose">时间按北京时间算，周六 00:00 到 23:59。这中间什么时候发都算。</p>
+    <p class="prose">不用报名，没有签到表。到时间把报文发给当周的轮值呼号，周六这天什么时候发都算。</p>
   </div>
 </section>
 
-<section class="section" id="oa-roster">
-  <div class="section-head">
-    <h2>参与的台</h2>
-    <p>每收到一台就记一行，行里写着网格、路径与时间。</p>
-  </div>
-  <div class="section-body">
-    <div class="oa-search" id="oaSearchBox" hidden>
-      <label for="oaSearch">找一台</label>
-      <input id="oaSearch" type="search" autocomplete="off" spellcheck="false" placeholder="呼号或网格">
-    </div>
-    <ul class="st-list" id="oaRoster" data-roster="https://oa.aprsnet.cn/api/roster" data-search-miss="名单里没有这一台。" data-copy-done="已复制" data-cert-label="奖状" data-label-grid="网格" data-label-path="路径" data-label-at="时间" data-label-packets="报文" data-label-msg="消息" data-status-called="只喊到" data-status-acked="已回 ACK" data-status-confirmed="已确认" data-path-rf="射频" data-path-is="网络" data-updated-label="名单最后更新：" data-empty-title="这一轮还没有台站" data-empty-note="名单每周换一次，下一轮从空名单重新开始。">
-      <li>
-        <b class="st-call">名单还空着</b>
-        <span class="st-note">本轮还没有台站。</span>
-      </li>
-    </ul>
-    <ul class="link-list">
-      <li>
-        <a class="link-row" href="data.html">
-          <span class="lr-main"><b>数据面板</b><span>前面几轮的名单和汇总数字都在这里。</span></span>
-          <span class="lr-go" aria-hidden="true">→</span>
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<section class="section alt" id="oa-join">
+<section class="section core" id="oa-join">
   <div class="section-head">
     <h2>参与方式</h2>
     <p>先发 CQ，收到 ACK 再发一条 U。</p>
@@ -231,8 +247,6 @@
   <div class="section-body">
     <ul class="fact-list">
       <li><b>轮值呼号</b><button class="oa-copy" type="button" data-oa-duty title="复制呼号">—</button><span class="oa-op" data-oa-op hidden></span></li>
-      <li><b>报文前缀</b><span>CNNET</span></li>
-      <li><b>状态</b><span data-oa-subtitle>周六空中签到</span></li>
     </ul>
     <ol class="steps">
       <li>
@@ -262,7 +276,39 @@
   </div>
 </section>
 
-<section class="section" id="oa-time">
+<section class="section core" id="oa-roster">
+  <div class="section-head">
+    <h2>参与的台</h2>
+    <p>每收到一台就记一行，行里写着网格、路径与时间。</p>
+  </div>
+  <div class="section-body">
+    <div class="oa-search" id="oaSearchBox" hidden>
+      <label for="oaSearch">找一台</label>
+      <input id="oaSearch" type="search" autocomplete="off" spellcheck="false" placeholder="呼号或网格">
+    </div>
+    <ul class="st-list" id="oaRoster" data-roster="https://oa.aprsnet.cn/api/roster" data-search-miss="名单里没有这一台。" data-copy-done="已复制" data-cert-label="奖状" data-label-grid="网格" data-label-path="路径" data-label-at="时间" data-label-packets="报文" data-label-msg="消息" data-status-called="只喊到" data-status-acked="已回 ACK" data-status-confirmed="已确认" data-path-rf="射频" data-path-is="网络" data-updated-label="名单最后更新：" data-empty-title="这一轮还没有台站" data-empty-note="名单每周换一次，下一轮从空名单重新开始。">
+      <li>
+        <b class="st-call">名单还空着</b>
+        <span class="st-note">本轮还没有台站。</span>
+      </li>
+    </ul>
+    <ul class="link-list">
+      <li>
+        <a class="link-row" href="data.html">
+          <span class="lr-main"><b>数据面板</b><span>前面几轮的名单和汇总数字都在这里。</span></span>
+          <span class="lr-go" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<div class="oa-group">
+  <p class="oa-group-label"><span>细则</span></p>
+  <p class="oa-group-note">参加时要查的三样：时间、射频、报文格式。</p>
+</div>
+
+<section class="section detail" id="oa-time">
   <div class="section-head">
     <h2>时间与地区</h2>
     <p>活动时间按北京时间算，下面是各地区的对应钟点。</p>
@@ -279,7 +325,7 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-rf">
+<section class="section detail" id="oa-rf">
   <div class="section-head">
     <h2>通过射频加入</h2>
     <p>网络与射频都收得到，走射频更好。</p>
@@ -294,7 +340,7 @@
   </div>
 </section>
 
-<section class="section" id="oa-format">
+<section class="section detail" id="oa-format">
   <div class="section-head">
     <h2>报文格式与示例</h2>
     <p>四条报文，照着填自己的呼号。</p>
@@ -326,7 +372,12 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-first">
+<div class="oa-group">
+  <p class="oa-group-label"><span>参考</span></p>
+  <p class="oa-group-note">没发过报文的、遇到问题的，从这儿往下看。</p>
+</div>
+
+<section class="section ref" id="oa-first">
   <div class="section-head">
     <h2>第一次发 APRS 报文</h2>
     <p>没发过 APRS 报文的，先看这几页。</p>
@@ -343,7 +394,7 @@
   </div>
 </section>
 
-<section class="section" id="oa-faq">
+<section class="section ref" id="oa-faq">
   <div class="section-head">
     <h2>补充说明</h2>
   </div>
@@ -358,21 +409,7 @@
   </div>
 </section>
 
-<section class="section alt" id="oa-info">
-  <div class="section-head">
-    <h2>活动信息</h2>
-  </div>
-  <div class="section-body">
-    <ul class="fact-list oa-status">
-      <li><b>活动名称</b><span>APRSNETCN OA</span></li>
-      <li><b>活动时间</b><span>北京时间的周六，00:00 到 23:59</span></li>
-      <li><b>轮值呼号</b><button class="oa-copy" type="button" data-oa-duty title="复制呼号">—</button><span class="oa-op" data-oa-op hidden></span></li>
-      <li><b>参与方式</b><span>向当周的轮值呼号发送 CNNET 报文</span></li>
-    </ul>
-  </div>
-</section>
-
-<section class="section" id="oa-terms">
+<section class="section ref" id="oa-terms">
   <div class="section-head">
     <h2>独立声明</h2>
   </div>
