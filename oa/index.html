@@ -176,6 +176,27 @@ main > section.ref { counter-increment: secR; }
 .oa-group-note { margin: 10px 0 0; font-size: 14px; color: var(--text-faint); max-width: 60ch; }
 /* 标头已经把上下间距吃掉了，紧跟的区块上边收一收 */
 .oa-group + .section { padding-top: clamp(28px, 3.5vw, 44px); }
+
+/* 名单底下的省份统计：一条细线隔开，横条按占比铺，数字右对齐 */
+.prov-stat { margin: 34px 0 0; padding-top: 20px; border-top: 1px solid var(--line-strong); }
+.prov-stat[hidden] { display: none; }
+.prov-stat-head {
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  font-size: 13px; font-weight: 700; letter-spacing: .12em; color: var(--text-faint);
+}
+.prov-stat-title { color: var(--text); font-size: 14px; font-weight: 700; letter-spacing: 0; }
+.prov-stat-note { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.prov-stat-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 9px; }
+.prov-stat-list li {
+  display: grid; grid-template-columns: 6em minmax(0, 1fr) 2.4em;
+  align-items: center; column-gap: 12px; font-size: 14px;
+}
+.prov-stat-name { color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prov-stat-track { height: 6px; background: var(--line); }
+.prov-stat-fill { display: block; height: 100%; background: var(--hot); }
+.prov-stat-list li.is-unknown .prov-stat-name { color: var(--text-faint); }
+.prov-stat-list li.is-unknown .prov-stat-fill { background: var(--line-strong); }
+.prov-stat-num { text-align: right; color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 
@@ -297,12 +318,16 @@ main > section.ref { counter-increment: secR; }
       <label for="oaSearch">找一台</label>
       <input id="oaSearch" type="search" autocomplete="off" spellcheck="false" placeholder="呼号或网格">
     </div>
-    <ul class="st-list" id="oaRoster" data-roster="https://oa.aprsnet.cn/api/roster" data-search-miss="名单里没有这一台。" data-copy-done="已复制" data-cert-label="奖状" data-label-grid="网格" data-label-path="路径" data-label-at="时间" data-label-packets="报文" data-label-msg="消息" data-status-called="只喊到" data-status-acked="已回 ACK" data-status-confirmed="已确认" data-path-rf="射频" data-path-is="网络" data-updated-label="名单最后更新：" data-empty-title="这一轮还没有台站" data-empty-note="名单每周换一次，下一轮从空名单重新开始。">
+    <ul class="st-list" id="oaRoster" data-roster="https://oa.aprsnet.cn/api/roster" data-search-miss="名单里没有这一台。" data-copy-done="已复制" data-cert-label="奖状" data-label-grid="网格" data-label-path="路径" data-label-at="时间" data-label-packets="报文" data-label-msg="消息" data-status-called="只喊到" data-status-acked="已回 ACK" data-status-confirmed="已确认" data-path-rf="射频" data-path-is="网络" data-updated-label="名单最后更新：" data-empty-title="这一轮还没有台站" data-empty-note="名单每周换一次，下一轮从空名单重新开始。" data-prov-title="本轮省份" data-prov-unknown="未写" data-prov-note="{n} 台里 {m} 台写了省份">
       <li>
         <b class="st-call">名单还空着</b>
         <span class="st-note">本轮还没有台站。</span>
       </li>
     </ul>
+    <div class="prov-stat" id="oaProvStat" hidden>
+      <p class="prov-stat-head"><b class="prov-stat-title"></b><span class="prov-stat-note" id="oaProvStatNote"></span></p>
+      <ul class="prov-stat-list" id="oaProvStatList"></ul>
+    </div>
     <ul class="link-list">
       <li>
         <a class="link-row" href="data.html">
@@ -494,7 +519,7 @@ main > section.ref { counter-increment: secR; }
 </a>
 
 <script src="clock.js?v=1"></script>
-<script src="roster.js?v=40"></script>
+<script src="roster.js?v=41"></script>
 <script src="https://aprsnet.cn/main.js?v=13"></script>
 <script>
 /* 切语言时把正读到的那一小节带过去：两个语言页的小节 id 是同一套，hash 直接跟过去。 */

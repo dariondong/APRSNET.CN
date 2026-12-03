@@ -86,6 +86,13 @@
   var certLabel = list.getAttribute("data-cert-label") || "";
   var emptyTitle = list.getAttribute("data-empty-title") || "";
   var emptyNote = list.getAttribute("data-empty-note") || "";
+  /* 名单底下那块省份统计：元素、文案与默认值 */
+  var provStat = document.getElementById("oaProvStat");
+  var provStatNote = document.getElementById("oaProvStatNote");
+  var provStatList = document.getElementById("oaProvStatList");
+  var provTitle = list.getAttribute("data-prov-title") || "";
+  var provUnknown = list.getAttribute("data-prov-unknown") || "";
+  var provNoteTpl = list.getAttribute("data-prov-note") || "";
   var box = document.getElementById("oaSwitch");
   var picker = document.getElementById("oaRound");
 
@@ -787,11 +794,97 @@
     list.appendChild(frag);
   };
 
+  /* 省份统计：按这一轮的名单数，占得多的排前面，没写省份的单独一行压在最后。
+     横条按最多的那个省铺满来算，小样本时也看得出长短。搜索框只筛名单，统计照整轮算。 */
+  var tallyProvinces = function (round) {
+    if (!provStat || !provStatList) return;
+    var stations = (round && Array.isArray(round.stations)) ? round.stations : [];
+    var counts = {};
+    var known = 0;
+    var unknown = 0;
+    stations.forEach(function (st) {
+      var code = String((st && st.province) || "").trim();
+      if (!code) {
+        unknown += 1;
+        return;
+      }
+      counts[code] = (counts[code] || 0) + 1;
+      known += 1;
+    });
+    if (!stations.length) {
+      provStat.hidden = true;
+      provStatList.textContent = "";
+      return;
+    }
+    var rows = [];
+    Object.keys(counts).forEach(function (code) {
+      var prov = provinceOf(code);
+      /* 服务端认得的代码页面也认得；万一页面表旧了，直接把代码写出来，不吞掉 */
+      var name = prov ? (chinese ? prov[1] : prov[2]) : code;
+      rows.push({ code: code, name: name, count: counts[code] });
+    });
+    rows.sort(function (a, b) {
+      return b.count - a.count || a.code.localeCompare(b.code);
+    });
+    var top = rows.length ? rows[0].count : 1;
+    provStatList.textContent = "";
+    rows.forEach(function (row) {
+      var li = document.createElement("li");
+      var name = document.createElement("span");
+      name.className = "prov-stat-name";
+      name.textContent = row.name;
+      name.title = "CN" + row.code;
+      var track = document.createElement("span");
+      track.className = "prov-stat-track";
+      var fill = document.createElement("span");
+      fill.className = "prov-stat-fill";
+      fill.style.width = Math.round(row.count / top * 100) + "%";
+      track.appendChild(fill);
+      var num = document.createElement("span");
+      num.className = "prov-stat-num";
+      num.textContent = row.count;
+      li.appendChild(name);
+      li.appendChild(track);
+      li.appendChild(num);
+      provStatList.appendChild(li);
+    });
+    if (unknown) {
+      var li2 = document.createElement("li");
+      li2.className = "is-unknown";
+      var n2 = document.createElement("span");
+      n2.className = "prov-stat-name";
+      n2.textContent = provUnknown;
+      var t2 = document.createElement("span");
+      t2.className = "prov-stat-track";
+      var f2 = document.createElement("span");
+      f2.className = "prov-stat-fill";
+      f2.style.width = Math.round(unknown / top * 100) + "%";
+      t2.appendChild(f2);
+      var c2 = document.createElement("span");
+      c2.className = "prov-stat-num";
+      c2.textContent = unknown;
+      li2.appendChild(n2);
+      li2.appendChild(t2);
+      li2.appendChild(c2);
+      provStatList.appendChild(li2);
+    }
+    var titleEl = provStat.querySelector(".prov-stat-title");
+    if (titleEl) titleEl.textContent = provTitle;
+    if (provStatNote) {
+      provStatNote.textContent = provNoteTpl
+        .replace("{n}", String(stations.length))
+        .replace("{m}", String(known));
+    }
+    /* 一台都没写省份时也照常显示：看得见「未写」这件事，比整块消失好 */
+    provStat.hidden = false;
+  };
+
   var paint = function (round) {
     exportRound = round || null;
     current = round || null;
     draw();
     stamp(round);
+    tallyProvinces(round);
     fillGrid(round);
     fillImages(round);
     bgLoad(round);          /* 底图征集跟着选中的那一轮走 */
