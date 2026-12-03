@@ -18,6 +18,7 @@ import os
 import re
 from datetime import datetime, date, timezone, timedelta
 
+import oa_province
 import oa_region
 
 PAPER = (242, 240, 234)
@@ -53,7 +54,7 @@ TEXT = {
         "map_note": "底图为陆地大致轮廓，不作地图依据。",
         "cert": "参与证书",
         "cert_line": "%s 在 %s 这一轮的 APRSNETCN OA 活动里签到。",
-        "cert_cols": ("国家", "网格", "路径", "时间"),
+        "cert_cols": ("国家", "省份", "网格", "路径", "时间"),
         "serial": "编号",
         "duty": "轮值呼号",
         "cols": ("呼号", "国家", "网格", "路径", "状态", "时间"),
@@ -75,7 +76,7 @@ TEXT = {
         "map_note": "The base map is a rough outline of land, not an official map.",
         "cert": "Certificate of participation",
         "cert_line": "%s checked in on %s during the APRSNETCN OA activity.",
-        "cert_cols": ("Country", "Grid", "Path", "Time"),
+        "cert_cols": ("Country", "Province", "Grid", "Path", "Time"),
         "serial": "Serial",
         "duty": "Duty callsign",
         "cols": ("Call", "Country", "Grid", "Path", "Status", "Time"),
@@ -126,6 +127,12 @@ def _country(call, lang):
     zh, en = oa_region.region_of(call)
     name = en if str(lang).startswith("en") else zh
     return name or "—"
+
+
+def _province(station, lang):
+    """这一台自己报的省份。名单里叫 province，是 CNnn 那两位代码；没报就是短横。"""
+    code = str(station.get("province") or "").strip()
+    return oa_province.name_of(code, lang) or "\u2014"
 
 
 def _subtitle(row, note, words):
@@ -863,7 +870,7 @@ def render_cert(row, station, note="", lang="zh", meta=None, bg=None):
     words = TEXT.get(lang, TEXT["zh"])
     call = (station.get("call") or "").strip() or "\u2014"
     date = (row.get("date") or "").strip()
-    facts = (_country(call, lang), station.get("grid") or "\u2014",
+    facts = (_country(call, lang), _province(station, lang), station.get("grid") or "\u2014",
              _path_text(station, words), station.get("at") or "")
     cols = words["cert_cols"]
     probe = ImageDraw.Draw(Image.new("RGB", (8, 8), PAPER))
@@ -890,10 +897,10 @@ def render_cert(row, station, note="", lang="zh", meta=None, bg=None):
     # 字段：国家 / 网格 / 时间 三格排一行，路径单占一行，这一台自己那句话排在最后
     label = font(20)
     value = font(30)
-    cell = (WIDTH - PAD * 2 - 40) / 3.0
+    cell = (WIDTH - PAD * 2 - 60) / 4.0
     f_y = rule_y + 40
     p_y = f_y + 100
-    path = _fit_lines(probe, facts[2], value, WIDTH - PAD * 2, 2) or [""]
+    path = _fit_lines(probe, facts[3], value, WIDTH - PAD * 2, 2) or [""]
     said = _text_lines(probe, _note_of(station), value, WIDTH - PAD * 2)
     p_end = p_y + 34 + 32 + 37 * (len(path) - 1)
     m_y = p_end + 44
@@ -930,11 +937,11 @@ def render_cert(row, station, note="", lang="zh", meta=None, bg=None):
         draw.text((PAD, s_y + i * 37), part, font=face, fill=INK)
 
     draw.line([PAD, rule_y, WIDTH - PAD, rule_y], fill=INK, width=2)
-    for rank, idx in enumerate((0, 1, 3)):
+    for rank, idx in enumerate((0, 1, 2, 4)):
         x = PAD + rank * (cell + 20)
         draw.text((x, f_y), cols[idx], font=label, fill=GREY)
         draw.text((x, f_y + 34), _clip(draw, facts[idx], value, cell), font=value, fill=INK)
-    draw.text((PAD, p_y), cols[2], font=label, fill=GREY)
+    draw.text((PAD, p_y), cols[3], font=label, fill=GREY)
     for i, part in enumerate(path):
         draw.text((PAD, p_y + 34 + i * 37), part, font=value, fill=INK)
     if said:                                            # 报名时自己写的那句话，最多四行
