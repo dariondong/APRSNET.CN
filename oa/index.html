@@ -91,7 +91,18 @@
 .st-list > li { padding: 15px 0; border-bottom: 1px solid var(--line); }
 .st-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .st-call { display: block; font-size: 17px; }
-.st-region, .st-meta { color: var(--text-faint); font-size: 14px; }
+.st-region, .st-province, .st-meta { color: var(--text-faint); font-size: 14px; }
+.st-province { border-bottom: 1px dotted var(--line-strong); }
+.prov-list { list-style: none; margin: 22px 0 0; padding: 0; }
+.prov-list li {
+  padding: 9px 0; border-bottom: 1px solid var(--line);
+  color: var(--text-dim); font-size: 15px; line-height: 1.6;
+}
+.prov-list b {
+  display: inline-block; min-width: 5.5em; margin-right: 10px;
+  color: var(--text); font-size: 14px; letter-spacing: .04em;
+}
+
 .st-fields { display: flex; flex-wrap: wrap; column-gap: 26px; row-gap: 5px; margin: 7px 0 0; }
 .st-fields > div { display: flex; gap: 8px; align-items: baseline; }
 .st-fields dt { color: var(--text-faint); font-size: 14px; }
@@ -369,6 +380,16 @@ main > section.ref { counter-increment: secR; }
       </li>
     </ul>
     <p class="prose">呼号写执照上的那个。网格写 4 位或 6 位，没读到网格会回一条补网格的提示，照着重发一条。</p>
+    <p class="prose"><b>省份是可选的</b>，写法是 <code>CN</code> 加两位数字，例如 <code>CN44</code>。那两位是身份证前两位的省级行政区划代码，44 是广东。写在网格后面、留言前面都行；不写就什么都不显示，不影响签到。</p>
+    <ul class="prov-list">
+      <li><b>华北</b>11 北京 · 12 天津 · 13 河北 · 14 山西 · 15 内蒙古</li>
+      <li><b>东北</b>21 辽宁 · 22 吉林 · 23 黑龙江</li>
+      <li><b>华东</b>31 上海 · 32 江苏 · 33 浙江 · 34 安徽 · 35 福建 · 36 江西 · 37 山东</li>
+      <li><b>中南</b>41 河南 · 42 湖北 · 43 湖南 · 44 广东 · 45 广西 · 46 海南</li>
+      <li><b>西南</b>50 重庆 · 51 四川 · 52 贵州 · 53 云南 · 54 西藏</li>
+      <li><b>西北</b>61 陕西 · 62 甘肃 · 63 青海 · 64 宁夏 · 65 新疆</li>
+      <li><b>港澳台</b>71 台湾 · 81 香港 · 82 澳门</li>
+    </ul>
   </div>
 </section>
 

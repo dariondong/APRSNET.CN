@@ -16,6 +16,8 @@ import sqlite3
 import threading
 from datetime import datetime, timedelta, timezone
 
+import oa_province
+
 UTC = timezone.utc
 BJ = timezone(timedelta(hours=8))
 
@@ -101,6 +103,7 @@ CREATE TABLE IF NOT EXISTS stations (
   first_ts TEXT NOT NULL DEFAULT '',
   last_ts  TEXT NOT NULL DEFAULT '',
   note     TEXT NOT NULL DEFAULT '',
+  province TEXT NOT NULL DEFAULT '',
   acked_ts TEXT NOT NULL DEFAULT '',
   confirmed_ts TEXT NOT NULL DEFAULT '',
   PRIMARY KEY (round_id, call)
@@ -242,7 +245,10 @@ def cnnet_note(text, src=""):
     「CQ CNNET BG7XXX from OL62 周末在山上」→「周末在山上」；只写呼号与网格就是空串。
     只看开头三个词，免得把正句吃进去。
     """
-    words = cnnet_tail(text).split()
+    tail = cnnet_tail(text)
+    # CN44 这种是省份，别跟着留言一起显示出来
+    _, tail = oa_province.extract(tail)
+    words = tail.split()
     head = (src or "").strip().upper().split("-")[0]
     cut = 0
     while cut < len(words) and cut < 3:
@@ -319,7 +325,7 @@ class Store(object):
     def _migrate(self):
         """老库补列：建库早于新字段时补上，已有的不动。"""
         cols = set(row["name"] for row in self.db.execute("PRAGMA table_info(stations)"))
-        for name in ("acked_ts", "confirmed_ts"):
+        for name in ("acked_ts", "confirmed_ts", "province"):
             if name not in cols:
                 self.db.execute("ALTER TABLE stations ADD COLUMN %s TEXT NOT NULL DEFAULT ''" % name)
         pcols = set(row["name"] for row in self.db.execute("PRAGMA table_info(packets)"))
@@ -506,14 +512,16 @@ class Store(object):
         if duty and duty["duty"] and duty["duty"].strip().upper() == call.strip().upper():
             return
         grid = record.get("msg_grid") or record.get("grid") or ""
+        # 省份只从签到那两行的正文里认；改过一条报文又没了 CNnn，就按空处理
+        province = oa_province.extract(cnnet_tail(record.get("text") or ""))[0]
         via = record.get("via", "") or ""
         digi = ",".join(record.get("digi") or [])
         row = self.db.execute("SELECT * FROM stations WHERE round_id=? AND call=?", (rid, call)).fetchone()
         if row is None:
             self.db.execute(
-                "INSERT INTO stations (round_id,call,grid,via,digi,at,status,packets,first_ts,last_ts,"
-                " acked_ts,confirmed_ts) VALUES (?,?,?,?,?,?,?,1,?,?,?,?)",
-                (rid, call, grid, via, digi, bj_at(ts), status, ts, ts,
+                "INSERT INTO stations (round_id,call,grid,province,via,digi,at,status,packets,"
+                " first_ts,last_ts,acked_ts,confirmed_ts) VALUES (?,?,?,?,?,?,?,?,1,?,?,?,?)",
+                (rid, call, grid, province, via, digi, bj_at(ts), status, ts, ts,
                  ts if status in ("acked", "confirmed") else "",
                  ts if status == "confirmed" else ""))
             return
@@ -530,10 +538,10 @@ class Store(object):
         acked_ts = row["acked_ts"] or (ts if new_status in ("acked", "confirmed") else "")
         confirmed_ts = row["confirmed_ts"] or (ts if new_status == "confirmed" else "")
         self.db.execute(
-            "UPDATE stations SET grid=?, via=?, digi=?, status=?, packets=packets+1, last_ts=?,"
-            " acked_ts=?, confirmed_ts=? WHERE round_id=? AND call=?",
-            (grid or row["grid"], new_via, new_digi, new_status, ts, acked_ts, confirmed_ts,
-             rid, call))
+            "UPDATE stations SET grid=?, province=?, via=?, digi=?, status=?, packets=packets+1,"
+            " last_ts=?, acked_ts=?, confirmed_ts=? WHERE round_id=? AND call=?",
+            (grid or row["grid"], province or row["province"], new_via, new_digi, new_status,
+             ts, acked_ts, confirmed_ts, rid, call))
 
     # ---- 删报文、删轮次 ----
 
@@ -593,7 +601,7 @@ class Store(object):
                 if not echo:
                     kept.append(r)
             rows = kept
-            grid, via, digi, note = "", "", "", ""
+            grid, province, via, digi, note = "", "", "", "", ""
             status = "called"
             for r in rows:
                 g = (r["msg_grid"] or r["grid"] or "").strip()
@@ -603,6 +611,8 @@ class Store(object):
                     # 路径跟最近一次喊到走，跟 _touch 一个口径
                     via = r["via"] or via
                     digi = r["digi"] or ""
+                    got = oa_province.extract(cnnet_tail(r["text"] or ""))[0]
+                    province = got or province
                     note = cnnet_note(r["text"] or "", call) or note
                 else:
                     status = "confirmed"
@@ -624,16 +634,18 @@ class Store(object):
                                   (rid, call)).fetchone()
             if old:
                 self.db.execute(
-                    "UPDATE stations SET grid=?, via=?, digi=?, at=?, status=?, packets=?, first_ts=?,"
-                    " last_ts=?, note=?, acked_ts=?, confirmed_ts=? WHERE round_id=? AND call=?",
-                    (grid, via, digi, at, status, len(rows), first_ts, last_ts, note,
+                    "UPDATE stations SET grid=?, province=?, via=?, digi=?, at=?, status=?,"
+                    " packets=?, first_ts=?, last_ts=?, note=?, acked_ts=?, confirmed_ts=?"
+                    " WHERE round_id=? AND call=?",
+                    (grid, province, via, digi, at, status, len(rows), first_ts, last_ts, note,
                      acked_ts, confirmed_ts, rid, call))
             else:
                 self.db.execute(
-                    "INSERT INTO stations (round_id,call,grid,via,digi,at,status,packets,first_ts,last_ts,"
-                    " note,acked_ts,confirmed_ts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (rid, call, grid, via, digi, at, status, len(rows), first_ts, last_ts, note,
-                     acked_ts, confirmed_ts))
+                    "INSERT INTO stations (round_id,call,grid,province,via,digi,at,status,packets,"
+                    " first_ts,last_ts,note,acked_ts,confirmed_ts)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (rid, call, grid, province, via, digi, at, status, len(rows), first_ts,
+                     last_ts, note, acked_ts, confirmed_ts))
             self.db.commit()
         return {"call": call, "status": status, "packets": len(rows)}
 
@@ -836,6 +848,7 @@ class Store(object):
                 stations.append({
                     "call": row["call"],
                     "grid": row["grid"],
+                    "province": row["province"] or "", 
                     "via": row["via"],
                     "digi": [d for d in (row["digi"] or "").split(",") if d],
                     "at": row["at"],

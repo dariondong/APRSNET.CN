@@ -91,7 +91,18 @@
 .st-list > li { padding: 15px 0; border-bottom: 1px solid var(--line); }
 .st-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .st-call { display: block; font-size: 17px; }
-.st-region, .st-meta { color: var(--text-faint); font-size: 14px; }
+.st-region, .st-province, .st-meta { color: var(--text-faint); font-size: 14px; }
+.st-province { border-bottom: 1px dotted var(--line-strong); }
+.prov-list { list-style: none; margin: 22px 0 0; padding: 0; }
+.prov-list li {
+  padding: 9px 0; border-bottom: 1px solid var(--line);
+  color: var(--text-dim); font-size: 15px; line-height: 1.6;
+}
+.prov-list b {
+  display: inline-block; min-width: 5.5em; margin-right: 10px;
+  color: var(--text); font-size: 14px; letter-spacing: .04em;
+}
+
 .st-fields { display: flex; flex-wrap: wrap; column-gap: 26px; row-gap: 5px; margin: 7px 0 0; }
 .st-fields > div { display: flex; gap: 8px; align-items: baseline; }
 .st-fields dt { color: var(--text-faint); font-size: 14px; }
@@ -369,6 +380,16 @@ main > section.ref { counter-increment: secR; }
       </li>
     </ul>
     <p class="prose">Write the callsign on your licence. A grid is 4 or 6 characters; a check-in without one comes back asking for the grid, so send it again.</p>
+    <p class="prose"><b>The province is optional.</b> Write <code>CN</code> plus two digits, such as <code>CN44</code>. The two digits are the provincial code used as the first two digits of a Chinese ID card; 44 is Guangdong. Put it after the grid or before your message. Leave it out and nothing is shown; it does not affect check-in.</p>
+    <ul class="prov-list">
+      <li><b>North</b>11 Beijing · 12 Tianjin · 13 Hebei · 14 Shanxi · 15 Inner Mongolia</li>
+      <li><b>Northeast</b>21 Liaoning · 22 Jilin · 23 Heilongjiang</li>
+      <li><b>East</b>31 Shanghai · 32 Jiangsu · 33 Zhejiang · 34 Anhui · 35 Fujian · 36 Jiangxi · 37 Shandong</li>
+      <li><b>South-central</b>41 Henan · 42 Hubei · 43 Hunan · 44 Guangdong · 45 Guangxi · 46 Hainan</li>
+      <li><b>Southwest</b>50 Chongqing · 51 Sichuan · 52 Guizhou · 53 Yunnan · 54 Tibet</li>
+      <li><b>Northwest</b>61 Shaanxi · 62 Gansu · 63 Qinghai · 64 Ningxia · 65 Xinjiang</li>
+      <li><b>HK / Macao / Taiwan</b>71 Taiwan, China · 81 Hong Kong · 82 Macao</li>
+    </ul>
   </div>
 </section>
 

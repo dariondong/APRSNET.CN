@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import oa_aprs
 import oa_certbg
+import oa_province
 import oa_region
 import oa_server
 import oa_store
@@ -290,6 +291,22 @@ def main():
         check("不写 from 也认", oa_store.cnnet_note("CNNET BG6TA ON80 信号好", "BG6TA"), "信号好")
         check("没有前缀的整句留着",
               oa_store.cnnet_note("CQ CNNET 我是 BG6TA，周末在山上", "BG6TA"), "我是 BG6TA，周末在山上")
+        # 省份：CN+两位，认出来就从留言里摘掉，认不出来原样留着
+        check("省份认得出", oa_province.extract("BG6TA ON80 CN44 周末在山上"), ("44", "BG6TA ON80 周末在山上"))
+        check("省份不分大小写", oa_province.extract("BG6TA ON80 cn44"), ("44", "BG6TA ON80"))
+        check("省份认在留言后面也行", oa_province.extract("BG6TA ON80 周末在山上 CN44"), ("44", "BG6TA ON80 周末在山上"))
+        check("表外的代码不认", oa_province.extract("BG6TA ON80 CN99 测试"), ("", "BG6TA ON80 CN99 测试"))
+        check("裸两位数不当省份", oa_province.extract("BG6TA ON80 44 测试"), ("", "BG6TA ON80 44 测试"))
+        check("省份名", oa_province.name_of("44"), "广东")
+        check("省份英文名", oa_province.name_of("44", "en"), "Guangdong")
+        check("省份不在留言里重复出现",
+              oa_store.cnnet_note("CQ CNNET BG6TA ON80 CN44 周末在山上", "BG6TA"), "周末在山上")
+        check("只写省份时没有自己的话",
+              oa_store.cnnet_note("CQ CNNET BG6TA ON80 CN44", "BG6TA"), "")
+        check("省份写在网格前面也认得出网格",
+              oa_aprs.grid_text(oa_province.strip_token("CQ CNNET BG7XXX CN44 OL62")), "OL62")
+        check("省份写在网格前面照样摘得出省份",
+              oa_province.extract("BG7XXX CN44 OL62 周末在山上"), ("44", "BG7XXX OL62 周末在山上"))
         check("网格从报文里读", by_call["BG7XXX-9"]["grid"], "OL62")
         check("信息里没写网格的不进名单", "BG8ZZZ" in live, False)
         check("没写网格的标成 incomplete", results[-1].get("incomplete"), True)
@@ -1097,6 +1114,18 @@ def main():
         check("国家表与页面那份一致", set(oa_region.REGIONS) == pairs, True)
         check("国家表条数", len(oa_region.REGIONS), len(pairs))
         check("带 SSID 也认", oa_region.region_of("bg7lzq-9"), ("中国", "China"))
+        # 省份表两边各改一边就会对不上，跟国家表一样在这儿卡住
+        provs = None
+        try:
+            with open(js_path, encoding="utf-8") as fh:
+                js = fh.read()
+            block = js.split("var PROVINCES = [", 1)[1].split("\n  ];", 1)[0]
+            provs = set(re.findall(r'\["([0-9]{2})", "([^"]+)", "([^"]+)"', block))
+        except (IOError, OSError, IndexError):
+            provs = None
+        if provs is not None:
+            check("省份表与页面那份一致", set(oa_province.PROVINCES) == provs, True)
+            check("省份表条数", len(oa_province.PROVINCES), 34)
         check("长前缀先匹配", oa_region.region_of("VR2ABC")[1], "Hong Kong")
 
     # 名单里找一台：整串优先，去掉 SSID 只有唯一一台时才认

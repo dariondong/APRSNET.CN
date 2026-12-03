@@ -8,6 +8,8 @@ APRS-IS 推来的一行是 SRC>DEST,PATH:info。这里把它拆成呼号、路�
 接收用 pass -1，只收不发。要发 ACK 得另给 OA_TX_PASSCODE，默认不发。
 """
 import re
+
+import oa_province
 import select
 import socket
 import threading
@@ -227,7 +229,8 @@ def parse_line(line, ts=None):
         "lat": lat,
         "lon": lon,
         "grid": grid_of(lat, lon),
-        "msg_grid": grid_text(text) if kind in ("cq", "u") else "",
+        # 省份写在网格前面时，CN44 的形状像个网格，先摘掉再认
+        "msg_grid": grid_text(oa_province.strip_token(text)) if kind in ("cq", "u") else "",
         "via": via,
         "digi": digi,
         "raw": raw,

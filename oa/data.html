@@ -91,7 +91,18 @@
 .st-list > li { padding: 15px 0; border-bottom: 1px solid var(--line); }
 .st-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .st-call { display: block; font-size: 17px; }
-.st-region, .st-meta { color: var(--text-faint); font-size: 14px; }
+.st-region, .st-province, .st-meta { color: var(--text-faint); font-size: 14px; }
+.st-province { border-bottom: 1px dotted var(--line-strong); }
+.prov-list { list-style: none; margin: 22px 0 0; padding: 0; }
+.prov-list li {
+  padding: 9px 0; border-bottom: 1px solid var(--line);
+  color: var(--text-dim); font-size: 15px; line-height: 1.6;
+}
+.prov-list b {
+  display: inline-block; min-width: 5.5em; margin-right: 10px;
+  color: var(--text); font-size: 14px; letter-spacing: .04em;
+}
+
 .st-fields { display: flex; flex-wrap: wrap; column-gap: 26px; row-gap: 5px; margin: 7px 0 0; }
 .st-fields > div { display: flex; gap: 8px; align-items: baseline; }
 .st-fields dt { color: var(--text-faint); font-size: 14px; }

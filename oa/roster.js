@@ -290,6 +290,54 @@
     ["Z2", "津巴布韦", "Zimbabwe", "\ud83c\uddff\ud83c\uddfc"]
   ];
 
+
+  /* 省份：GB/T 2260 的省级前两位，跟身份证前两位同一套。跟 server/oa_province.py 是
+     同一份，改一边要改另一边。报文里写成 CN44 这样，44 是广东。 */
+  var PROVINCES = [
+    ["11", "北京", "Beijing"],
+    ["12", "天津", "Tianjin"],
+    ["13", "河北", "Hebei"],
+    ["14", "山西", "Shanxi"],
+    ["15", "内蒙古", "Inner Mongolia"],
+    ["21", "辽宁", "Liaoning"],
+    ["22", "吉林", "Jilin"],
+    ["23", "黑龙江", "Heilongjiang"],
+    ["31", "上海", "Shanghai"],
+    ["32", "江苏", "Jiangsu"],
+    ["33", "浙江", "Zhejiang"],
+    ["34", "安徽", "Anhui"],
+    ["35", "福建", "Fujian"],
+    ["36", "江西", "Jiangxi"],
+    ["37", "山东", "Shandong"],
+    ["41", "河南", "Henan"],
+    ["42", "湖北", "Hubei"],
+    ["43", "湖南", "Hunan"],
+    ["44", "广东", "Guangdong"],
+    ["45", "广西", "Guangxi"],
+    ["46", "海南", "Hainan"],
+    ["50", "重庆", "Chongqing"],
+    ["51", "四川", "Sichuan"],
+    ["52", "贵州", "Guizhou"],
+    ["53", "云南", "Yunnan"],
+    ["54", "西藏", "Tibet"],
+    ["61", "陕西", "Shaanxi"],
+    ["62", "甘肃", "Gansu"],
+    ["63", "青海", "Qinghai"],
+    ["64", "宁夏", "Ningxia"],
+    ["65", "新疆", "Xinjiang"],
+    ["71", "台湾", "Taiwan, China"],
+    ["81", "香港", "Hong Kong"],
+    ["82", "澳门", "Macao"]
+  ];
+
+  var provinceOf = function (code) {
+    var c = String(code == null ? "" : code).trim();
+    for (var i = 0; i < PROVINCES.length; i++) {
+      if (PROVINCES[i][0] === c) return PROVINCES[i];
+    }
+    return null;
+  };
+
   var chinese = /^zh/i.test(document.documentElement.lang || "");
   var ordered = false;
 
@@ -365,6 +413,15 @@
       where.className = "st-region";
       where.textContent = (chinese ? region[1] : region[2]) + " " + region[3];
       head.appendChild(where);
+    }
+    /* 自己报的省份：只写名字，代码放 title 上，看得见也查得着 */
+    var prov = provinceOf(st.province);
+    if (prov) {
+      var whereProv = document.createElement("span");
+      whereProv.className = "st-province";
+      whereProv.textContent = chinese ? prov[1] : prov[2];
+      whereProv.title = "CN" + prov[0];
+      head.appendChild(whereProv);
     }
     addMeta(head, statusWords[String(st.status == null ? "" : st.status)] || "");
     if (st.packets) addMeta(head, packetsLabel ? packetsLabel + " " + st.packets : "");
