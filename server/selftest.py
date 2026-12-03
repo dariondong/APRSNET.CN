@@ -1099,20 +1099,22 @@ def main():
               ("日本", "Japan"))
         check("认不出的呼号给短横", oa_image._country("TR7AAA", "zh"), "\u2014")
         # 奖状上的省份：自己报的那两位代码换成名字，没报给短横
-        check("奖状上的省份", oa_image._province({"province": "44"}, "zh"), "广东")
-        check("奖状上的省份跟着语言走",
-              (oa_image._province({"province": "15"}, "zh"),
-               oa_image._province({"province": "15"}, "en")), ("内蒙古", "Inner Mongolia"))
-        check("没报省份给短横", oa_image._province({}, "zh"), "\u2014")
-        check("省份认不出来的代码也给短横", oa_image._province({"province": "99"}, "zh"), "\u2014")
-        check("奖状列标题带了省份",
-              oa_image.TEXT["zh"]["cert_cols"][1] + "/" + oa_image.TEXT["en"]["cert_cols"][1],
-              "省份/Province")
-        # 一行四格：国家 省份 网格 时间，路径挪到下面单独一行
-        check("奖状四格列数与取值一致",
-              len(oa_image.TEXT["zh"]["cert_cols"]), 5)
-        check("四格排到右边距",
-              round(72 + 3 * ((1080 - 72 * 2 - 60) / 4.0 + 20) + (1080 - 72 * 2 - 60) / 4.0), 1008)
+        # 奖状上的省份并进第一格：国家 · 省份，仍是三格，省下那格留白
+        check("奖状上的国家地区", oa_image._region("BG7LZQ-2", {"province": "44"}, "zh"),
+              "中国 · 广东")
+        check("国家地区跟着语言走",
+              oa_image._region("BG7LZQ-2", {"province": "44"}, "en"), "China · Guangdong")
+        check("没报省份就只写国家", oa_image._region("BG7LZQ-2", {}, "zh"), "中国")
+        check("省份认不出来也只写国家",
+              oa_image._region("BG7LZQ-2", {"province": "99"}, "zh"), "中国")
+        check("省份名含在国家名里就不写第二遍",
+              (oa_image._region("VR2ABC", {"province": "81"}, "zh"),
+               oa_image._region("BM2ABC", {"province": "71"}, "en")),
+              ("中国香港", "Taiwan, China"))
+        check("奖状列标题改成国家地区",
+              oa_image.TEXT["zh"]["cert_cols"][0] + "/" + oa_image.TEXT["en"]["cert_cols"][0],
+              "国家地区/Country / Region")
+        check("奖状仍是一行三格", len(oa_image.TEXT["zh"]["cert_cols"]), 4)
 
     # 国家表与页面上那份一致：两边各改一边就会对不上（只比前缀与两个名字，国旗只在页面上用）
     js_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
