@@ -1,5 +1,5 @@
-/* APRSNET.CN 首页脚本：导航滚动状态 / 主题切换 / 入场标记 / 页脚年份。
-   初始主题由 <head> 内联脚本在首帧前设定，这里只负责按钮与后续切换。 */
+/* APRSNET.CN 全站脚本：导航与窄屏抽屉 / 主题切换 / 页内目录 / 页尾翻页 /
+   阅读进度与「回到顶部」 / 页脚年份。初始主题由 <head> 内联脚本在首帧前设定。 */
 (function () {
   "use strict";
 
@@ -13,32 +13,94 @@
     window.addEventListener("scroll", syncNav, { passive: true });
   }
 
-  /* ── 窄屏抽屉：汉堡开合（点条目 / 按 Esc 直接关） ── */
+  /* 当前页的导航项补上 aria-current（视觉上的 .active 仍由生成器给） */
+  Array.prototype.forEach.call(document.querySelectorAll(".nav-links a.active"), function (a) {
+    a.setAttribute("aria-current", "page");
+  });
+
+  /* ── 窄屏抽屉：汉堡开合；遮罩 / Esc / 点条目关闭，焦点留在抽屉内 ── */
   var burger = document.getElementById("navBurger");
   var navLinks = document.getElementById("navLinks");
   if (burger && navLinks) {
-    var setMenu = function (open) {
+    var navScrim = document.createElement("div");
+    navScrim.className = "nav-scrim";
+    navScrim.setAttribute("aria-hidden", "true");
+    if (nav) nav.appendChild(navScrim);
+
+    var drawerFocusables = function () {
+      return Array.prototype.filter.call(navLinks.querySelectorAll("a,button"), function (el) {
+        return el.offsetParent !== null || el === document.activeElement;
+      });
+    };
+    var lockedRegions = [
+      document.querySelector("main"),
+      document.querySelector("footer"),
+      document.getElementById("backTop")
+    ].filter(Boolean);
+
+    var setMenu = function (open, restoreFocus) {
+      var isOpen = navLinks.classList.contains("open");
+      if (open === isOpen) return;
       burger.classList.toggle("open", open);
       navLinks.classList.toggle("open", open);
+      navScrim.classList.toggle("open", open);
       burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "关闭菜单" : "菜单");
       document.body.style.overflow = open ? "hidden" : "";
-    };
-    burger.addEventListener("click", function () {
-      setMenu(!navLinks.classList.contains("open"));
-    });
-    Array.prototype.forEach.call(navLinks.querySelectorAll("a"), function (a) {
-      a.addEventListener("click", function () { setMenu(false); });
-    });
-    document.addEventListener("keydown", function (e) {
-      if ((e.key === "Escape" || e.key === "Esc") && navLinks.classList.contains("open")) {
-        setMenu(false);
+      lockedRegions.forEach(function (el) {
+        if (open) el.setAttribute("inert", "");
+        else el.removeAttribute("inert");
+      });
+      if (open) {
+        window.requestAnimationFrame(function () {
+          var first = drawerFocusables()[0];
+          if (first) first.focus();
+        });
+      } else if (restoreFocus) {
         burger.focus();
       }
+    };
+
+    burger.addEventListener("click", function () {
+      setMenu(!navLinks.classList.contains("open"), true);
     });
+    navScrim.addEventListener("click", function () { setMenu(false, true); });
+    Array.prototype.forEach.call(navLinks.querySelectorAll("a"), function (a) {
+      a.addEventListener("click", function () { setMenu(false, false); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!navLinks.classList.contains("open")) return;
+      if (e.key === "Escape" || e.key === "Esc") {
+        setMenu(false, true);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      var items = drawerFocusables().concat([burger]);
+      var at = items.indexOf(document.activeElement);
+      if (e.shiftKey) {
+        if (at <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+      } else if (at === -1 || at === items.length - 1) {
+        e.preventDefault();
+        items[0].focus();
+      }
+    });
+    var wideQuery = window.matchMedia ? window.matchMedia("(min-width: 821px)") : null;
+    if (wideQuery) {
+      var closeOnWide = function () { if (wideQuery.matches) setMenu(false, false); };
+      if (wideQuery.addEventListener) wideQuery.addEventListener("change", closeOnWide);
+      else if (wideQuery.addListener) wideQuery.addListener(closeOnWide);
+    }
   }
 
-  /* ── 回到顶部 + 进度环 ── */
+  /* ── 回到顶部 + 进度环（包进导航地标，读屏器可以找到） ── */
   var backTop = document.getElementById("backTop");
+  if (backTop && !(backTop.parentElement && backTop.parentElement.closest("nav"))) {
+    var backNav = document.createElement("nav");
+    backNav.className = "backtop-nav";
+    backNav.setAttribute("aria-label", "页面辅助");
+    backTop.parentNode.insertBefore(backNav, backTop);
+    backNav.appendChild(backTop);
+  }
   var ringFg = document.getElementById("ringFg");
   if (backTop) {
     var CIRC = 106.8; // 半径 17 的周长
@@ -251,10 +313,223 @@
     if (tlqReset) tlqReset.addEventListener("click", function () { tlqSay(""); });
   }
 
-  /* ── 首屏入场：等字体与样式就位后再亮起来 ── */
-  var markLoaded = function () { document.body.classList.add("loaded"); };
-  if (document.readyState === "complete") markLoaded();
-  else window.addEventListener("load", markLoaded);
+  /* ── 页内目录：桌面固定侧栏，小屏在导语下给一块可展开目录 ── */
+  (function () {
+    var main = document.querySelector("main");
+    if (!main || document.querySelector(".hero")) return; // 首页不注入目录
+    var h2s = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+      return h.offsetParent !== null && (h.textContent || "").trim() !== "";
+    });
+    if (h2s.length < 2) return;
+    var english = (document.documentElement.lang || "").toLowerCase().indexOf("en") === 0;
+    var navLabel = english ? "On this page" : "本页目录";
+    var sectionWord = english ? "sections" : "节";
+    var mainSections = Array.prototype.filter.call(main.children, function (el) {
+      return el.tagName === "SECTION" && el.classList.contains("section");
+    });
+    var hasGroups = Array.prototype.some.call(main.children, function (el) {
+      return el.tagName === "SECTION" && (el.classList.contains("core") ||
+        el.classList.contains("detail") || el.classList.contains("ref"));
+    });
+    var used = {};
+    var targets = [];
+    h2s.forEach(function (h, i) {
+      var head = h.closest ? h.closest(".section-head") : null;
+      var sec = h.closest ? h.closest("section") : null;
+      var target = null;
+      var id = "";
+      if (head && sec && sec.id) {
+        target = sec; id = sec.id;
+      } else if (h.id) {
+        target = h; id = h.id;
+      } else {
+        id = "toc-" + (i + 1);
+        while (document.getElementById(id)) id += "x";
+        h.id = id; target = h;
+      }
+      if (!id || used[id]) return;
+      used[id] = true;
+      var num = null;
+      if (!hasGroups && head && sec && sec.classList.contains("section")) {
+        var idx = mainSections.indexOf(sec);
+        if (idx >= 0) num = idx + 1;
+      }
+      targets.push({
+        el: target, id: id,
+        label: (h.textContent || "").replace(/\s+/g, " ").trim(),
+        num: num
+      });
+    });
+    if (targets.length < 2) return;
+
+    function makeList() {
+      var ol = document.createElement("ol");
+      targets.forEach(function (t) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = "#" + t.id;
+        if (t.num !== null) {
+          var n = document.createElement("span");
+          n.className = "toc-num";
+          n.setAttribute("aria-hidden", "true");
+          n.textContent = (t.num < 10 ? "0" : "") + t.num;
+          a.appendChild(n);
+        }
+        var label = document.createElement("span");
+        label.textContent = t.label;
+        a.appendChild(label);
+        li.appendChild(a);
+        ol.appendChild(li);
+      });
+      return ol;
+    }
+
+    var wide = Array.prototype.some.call(main.children, function (el) {
+      return el.classList && el.classList.contains("oa-top");
+    });
+    var rail = null;
+    if (!wide) {
+      rail = document.createElement("nav");
+      rail.className = "page-toc";
+      rail.setAttribute("aria-label", navLabel);
+      var title = document.createElement("p");
+      title.className = "page-toc-title";
+      title.textContent = navLabel;
+      rail.appendChild(title);
+      rail.appendChild(makeList());
+      document.body.appendChild(rail);
+    }
+
+    var inline = document.createElement("nav");
+    inline.className = "page-toc-inline";
+    inline.setAttribute("aria-label", navLabel);
+    if (wide) inline.classList.add("is-wide");
+    var details = document.createElement("details");
+    var summary = document.createElement("summary");
+    var sTitle = document.createElement("span");
+    sTitle.textContent = navLabel;
+    summary.appendChild(sTitle);
+    var note = document.createElement("span");
+    note.className = "toc-note";
+    note.textContent = targets.length + " " + sectionWord;
+    summary.appendChild(note);
+    details.appendChild(summary);
+    details.appendChild(makeList());
+    inline.appendChild(details);
+    var h1 = main.querySelector("h1");
+    var intro = h1 && h1.closest ? h1.closest("section") : null;
+    if (intro) intro.appendChild(inline);
+    else {
+      var firstSec = targets[0].el.closest ? targets[0].el.closest("section") : null;
+      if (firstSec && firstSec.parentNode) firstSec.parentNode.insertBefore(inline, firstSec);
+      else main.insertBefore(inline, main.firstChild);
+    }
+
+    if (rail) {
+      var links = Array.prototype.slice.call(rail.querySelectorAll("a"));
+      var footer = document.querySelector("footer");
+      var ticking = false;
+      var updateToc = function () {
+        var y = window.scrollY + 120;
+        var active = -1;
+        for (var i = 0; i < targets.length; i++) {
+          var r = targets[i].el.getBoundingClientRect();
+          if (r.top + window.scrollY <= y) active = i;
+        }
+        links.forEach(function (a, i) {
+          a.classList.toggle("is-active", i === active);
+          if (i === active) a.setAttribute("aria-current", "location");
+          else a.removeAttribute("aria-current");
+        });
+        if (footer) {
+          var f = footer.getBoundingClientRect();
+          var rr = rail.getBoundingClientRect();
+          var visible = window.getComputedStyle(rail).display !== "none";
+          rail.classList.toggle("is-hidden", visible && f.top < rr.bottom + 24);
+        }
+      };
+      window.addEventListener("scroll", function () {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () { ticking = false; updateToc(); });
+      }, { passive: true });
+      window.addEventListener("resize", updateToc);
+      updateToc();
+    }
+  })();
+
+  /* ── 页尾翻页：按页脚目录顺序接上上一篇 / 下一篇 ── */
+  (function () {
+    var main = document.querySelector("main");
+    var footerNav = document.querySelector(".footer-index");
+    if (!main || !footerNav || document.querySelector(".oa-top")) return;
+    var pathOf = function (href) {
+      try {
+        var u = new URL(href, location.href);
+        if (u.origin !== location.origin) return "";
+        var p = u.pathname;
+        if (p.charAt(p.length - 1) === "/") p += "index.html";
+        else if (!/\.[a-z0-9]+$/i.test(p)) p += ".html";
+        return p;
+      } catch (e) { return ""; }
+    };
+    var seen = {};
+    var entries = [];
+    Array.prototype.forEach.call(footerNav.querySelectorAll("a[href]"), function (a) {
+      var p = pathOf(a.getAttribute("href"));
+      if (!p || !/\.html$/.test(p) || seen[p]) return;
+      seen[p] = true;
+      entries.push({
+        path: p,
+        href: a.getAttribute("href"),
+        text: (a.textContent || "").replace(/\s+/g, " ").trim()
+      });
+    });
+    var current = pathOf(location.pathname);
+    var idx = -1;
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].path === current) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    var prev = idx > 0 ? entries[idx - 1] : null;
+    var next = idx < entries.length - 1 ? entries[idx + 1] : null;
+    if (!prev && !next) return;
+
+    var navEl = document.createElement("nav");
+    navEl.className = "page-pager";
+    navEl.setAttribute("aria-label", "翻页");
+    var inner = document.createElement("div");
+    inner.className = "page-pager-inner";
+    function pagerLink(label, entry, isNext) {
+      var a = document.createElement("a");
+      a.href = entry.href;
+      a.className = isNext ? "is-next" : "is-prev";
+      a.setAttribute("rel", isNext ? "next" : "prev");
+      var kicker = document.createElement("span");
+      kicker.className = "pager-kicker";
+      var arrow = document.createElement("span");
+      arrow.className = "pager-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = isNext ? "→" : "←";
+      if (isNext) {
+        kicker.appendChild(document.createTextNode(label + " "));
+        kicker.appendChild(arrow);
+      } else {
+        kicker.appendChild(arrow);
+        kicker.appendChild(document.createTextNode(" " + label));
+      }
+      var title = document.createElement("span");
+      title.className = "pager-title";
+      title.textContent = entry.text;
+      a.appendChild(kicker);
+      a.appendChild(title);
+      return a;
+    }
+    if (prev) inner.appendChild(pagerLink("上一篇", prev, false));
+    if (next) inner.appendChild(pagerLink("下一篇", next, true));
+    navEl.appendChild(inner);
+    main.appendChild(navEl);
+  })();
 
   /* ── 页脚年份 ── */
   var year = document.getElementById("year");

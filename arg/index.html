@@ -177,10 +177,13 @@ body{
   .gate.bad{animation:none}
   .reveal{transition:none}
 }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 </head>
 <body>
 <main id="arg">
+  <h1 class="visually-hidden">ARG</h1>
   <div class="tape" aria-hidden="true"><span class="txt" id="txt"></span><span class="pend" id="pend"></span><i class="caret" id="caret"></i></div>
   <div class="lamp" id="lamp" aria-hidden="true"></div>
   <div class="key" id="key" role="button" tabindex="0" aria-label="key"><i aria-hidden="true"></i></div>
@@ -189,14 +192,14 @@ body{
   </form>
 </main>
 
-<div class="reveal" id="reveal">
+<aside class="reveal" id="reveal" aria-label="隐藏消息">
   <p>信号已确认。</p>
   <p>这台机器不在呼号表里。</p>
   <p>它只在夜里工作。</p>
   <p>门开着，<span class="num">8095</span>。</p>
   <p>下一次还是同一个频率。</p>
   <p class="sig">73</p>
-</div>
+</aside>
 
 <script>
 (function () {

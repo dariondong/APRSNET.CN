@@ -31,7 +31,7 @@
 <meta name="twitter:title" content="APRSNETCN OA 数据面板 | APRSNET.CN">
 <meta name="twitter:description" content="每一轮的参与台名单，每台带呼号、网格、路径与参与时间，后面是汇总数字。">
 <meta name="twitter:image" content="https://aprsnet.cn/assets/oa-share.png">
-<link rel="stylesheet" href="https://aprsnet.cn/style.css?v=37">
+<link rel="stylesheet" href="https://aprsnet.cn/style.css?v=38">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"APRSNETCN OA 数据面板","url":"https://aprsnet.cn/oa/data.html","inLanguage":"zh-CN","description":"APRSNETCN OA 的数据面板：每一轮的参与台名单，每台带呼号、网格、路径与参与时间，后面是汇总数字。","isPartOf":{"@type":"WebSite","name":"APRSNET.CN","url":"https://aprsnet.cn/"},"publisher":{"@type":"Organization","name":"APRSNET.CN","url":"https://aprsnet.cn/"},"license":"https://creativecommons.org/licenses/by-sa/4.0/"}</script>
 <script>
 /* 主题：localStorage 优先，没存过就用浅色（默认皮肤 = 混凝土白）。
@@ -48,7 +48,7 @@
 </script>
 <style>
 /* 本页自用样式：活动页的版面。颜色一律走 style.css 的 token，不写死颜色。 */
-.oa-top { padding: clamp(104px, 15vh, 168px) var(--gut) clamp(40px, 6vh, 66px); border-bottom: 1px solid var(--line); }
+.oa-top { padding: clamp(104px, 15vh, 168px) var(--edge) clamp(40px, 6vh, 66px); border-bottom: 1px solid var(--line); }
 .oa-top-inner { max-width: var(--measure); margin: 0 auto; }
 .oa-status { max-width: 940px; margin: 0; }
 .oa-lang { display: inline-flex; margin: 0 0 30px; border: 1px solid var(--line-strong); font-size: 14.5px; }
@@ -212,7 +212,7 @@
 
 <header class="nav" id="nav">
   <div class="nav-inner">
-    <a class="brand" href="https://aprsnet.cn/"><img class="brand-mark" src="https://aprsnet.cn/assets/icon.png?v=5" alt="APRSNET.CN" width="64" height="64"></a>
+    <a class="brand" href="https://aprsnet.cn/"><span class="brand-name"><span class="wm-aprs">APRS</span><span class="wm-net">NET</span><span class="wm-cn">.CN</span></span></a>
     <nav class="nav-links" id="navLinks" aria-label="页面导航">
       <a href="https://aprsnet.cn/">认识</a>
       <a href="https://aprsnet.cn/guide.html">上手</a>
@@ -229,8 +229,8 @@
         <svg class="ico ico-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-13.5a1 1 0 0 1 1 1V6a1 1 0 0 1-2 0V4.5a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1V21a1 1 0 0 1-2 0v-1.5a1 1 0 0 1 1-1zM3.5 12a1 1 0 0 1 1-1H6a1 1 0 0 1 0 2H4.5a1 1 0 0 1-1-1zm15 0a1 1 0 0 1 1-1h1.5a1 1 0 0 1 0 2H19.5a1 1 0 0 1-1-1zM6.3 6.3a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1-1.4 1.4l-1-1a1 1 0 0 1 0-1.4zm9 9a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1-1.4 1.4l-1-1a1 1 0 0 1 0-1.4zm1.4-9a1 1 0 0 1 0 1.4l-1 1a1 1 0 0 1-1.4-1.4l1-1a1 1 0 0 1 1.4 0zm-9 9a1 1 0 0 1 0 1.4l-1 1a1 1 0 0 1-1.4-1.4l1-1a1 1 0 0 1 1.4 0z"/></svg>
       </button>
       <a class="nav-brand-aside" href="https://aprsnet.cn/about.html" aria-label="关于本站">
-        <img src="https://aprsnet.cn/assets/icon.png?v=5" alt="" width="64" height="64">
-        <span>信标不止，回响不息。</span>
+        <span class="brand-name"><span class="wm-aprs">APRS</span><span class="wm-net">NET</span><span class="wm-cn">.CN</span></span>
+        <span class="nav-aside-slogan">信标不止，回响不息。</span>
       </a>
     </nav>
     <button class="nav-burger" id="navBurger" type="button" aria-label="菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
@@ -434,7 +434,7 @@
 </a>
 
 <script src="roster.js?v=41"></script>
-<script src="https://aprsnet.cn/main.js?v=13"></script>
+<script src="https://aprsnet.cn/main.js?v=14"></script>
 <script>
 /* 切语言时把正读到的那一小节带过去：两个语言页的小节 id 是同一套，hash 直接跟过去。 */
 (function () {
