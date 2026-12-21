@@ -27,7 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 PARTS = HERE / "parts"
 
-CSS_V = "35"        # style.css?v=
+CSS_V = "36"        # style.css?v=
 MAIN_V = "13"       # main.js?v=
 SCRIPT_V = {"tocalls.js": "2", "hero-field.js": "12", "passcode.js": "2",
             "decode.js": "1"}  # 页内脚本的缓存键
@@ -450,6 +450,7 @@ FOOT = """
     <p class="footer-note">本站由业余无线电爱好者维护，与任何厂商、组织和项目都没有隶属关系。请遵守当地无线电管理法规，只在获得许可的频率上发射。</p>
     <p class="footer-edit">发现写错的、漏掉的？<a href="https://github.com/dariondong/APRSNET.CN/edit/main/{file}" target="_blank" rel="noopener">在 GitHub 上改这一页</a>。</p>
     <p class="footer-copy">© <span id="year">2026</span> {author}</p>
+    <p class="footer-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2026211881号</a></p>
   </div>
 </footer>
 
