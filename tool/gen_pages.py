@@ -27,7 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 PARTS = HERE / "parts"
 
-CSS_V = "36"        # style.css?v=
+CSS_V = "37"        # style.css?v=
 MAIN_V = "13"       # main.js?v=
 SCRIPT_V = {"tocalls.js": "2", "hero-field.js": "12", "passcode.js": "2",
             "decode.js": "1"}  # 页内脚本的缓存键

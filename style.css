@@ -313,7 +313,7 @@ main > section.section { counter-increment: sec; }
 .footer-edit { color: var(--text-faint); font-size: 14px; margin-top: 8px; }
 .footer-edit a { color: var(--hot); text-decoration: underline; text-underline-offset: 3px; }
 .footer-copy { color: var(--text-faint); font-size: 13.5px; margin-top: 14px; font-variant-numeric: tabular-nums; }
-.footer-icp { color: var(--text-faint); font-size: 13px; margin-top: 6px; }
+.footer-icp { color: var(--text-faint); font-size: 13px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
 .footer-icp a { color: inherit; text-decoration: none; }
 .footer-icp a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 3px; }
 
