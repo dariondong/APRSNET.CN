@@ -108,7 +108,7 @@ code {
 .wm-aprs { color: var(--text); }
 .wm-net { color: var(--text-dim); }
 .wm-cn { color: var(--hot); }
-.brand-name { font-weight: 700; font-size: 17px; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; }
+.brand-name { font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
 .nav-links { display: flex; align-items: center; gap: 22px; }
 .nav-links a { position: relative; padding: 6px 0; font-size: 15px; color: var(--text-dim); transition: color .2s var(--ease); }
 .nav-links a:hover { color: var(--text); }
@@ -346,12 +346,12 @@ main > section.section { counter-increment: sec; }
   .nav-links a.active::after { display: none; }
   /* 抽屉底部：字标推到面板最下面，点它去首页的「认识 APRS」 */
   .nav-links a.nav-brand-aside {
-    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: auto;
+    display: flex; align-items: center; margin-top: auto;
     padding: 22px 0 0; border-top: 1px solid var(--line); border-bottom: 0;
   }
-  .nav-links a.nav-brand-aside .brand-name { font-size: 16px; }
-  /* 抽屉底部字标右边那行 slogan */
-  .nav-links a.nav-brand-aside .nav-aside-slogan { color: var(--text-dim); font-size: 14.5px; }
+  .nav-links a.nav-brand-aside img { width: 64px; height: 64px; }
+  /* 抽屉底部方标右边那行 slogan */
+  .nav-links a.nav-brand-aside span { margin-left: 12px; color: var(--text-dim); font-size: 14.5px; }
   .theme-toggle { width: 100%; margin-top: 20px; justify-content: flex-start; gap: 8px; padding: 10px 12px; }
   .nav-burger { display: flex; z-index: 130; }
 }
